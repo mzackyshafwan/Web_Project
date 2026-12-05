@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peta Bahasa Formal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: satu halaman panjang, empat bagian bernomor 0-3 sesuai tugas, tiap bagian memuat penjelasan + simulator.
+   Rasa visual: kertas milimeter dingin, pita Turing sebagai motif tunggal. */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --surface2:#E4E9F2; --fg:#141B2B; --muted:#56627A; --line:#C6CEDD;
+  --accent:#2D4FD6; --accent-ink:#FFFFFF; --warm:#B35900; --good:#1B7A4B; --bad:#B3261E;
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1320; --surface:#161D2E; --surface2:#1F2842; --fg:#E7ECF6; --muted:#9AA6BF; --line:#2C3752;
+    --accent:#8AA6FF; --accent-ink:#0E1320; --warm:#F2B25A; --good:#5BD39B; --bad:#FF8A80; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1320; --surface:#161D2E; --surface2:#1F2842; --fg:#E7ECF6; --muted:#9AA6BF; --line:#2C3752;
+  --accent:#8AA6FF; --accent-ink:#0E1320; --warm:#F2B25A; --good:#5BD39B; --bad:#FF8A80; color-scheme:dark;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+html{scroll-padding-top:4.5rem}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0 0 1rem;max-width:68ch}
+code{font:500 .9em var(--f-mono);background:var(--surface2);padding:.1em .35em;border-radius:4px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:1.25rem;min-height:3.2rem}
+.brand{font:700 1rem var(--f-display);white-space:nowrap}
+.nav{display:flex;gap:.25rem;overflow-x:auto;min-width:0;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font:500 .85rem var(--f-mono);padding:.4rem .6rem;border-radius:6px}
+.nav a:hover{background:var(--surface2);color:var(--fg)}
+.nav a[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* hero */
+.hero{padding-block:2.5rem 1rem}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem;align-items:center}
+.eyebrow{font:500 .8rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
+.hero h1{font-size:clamp(2.1rem,6vw,3.4rem);margin-bottom:1rem}
+.hero p{color:var(--muted);font-size:1.05rem}
+.chom{display:grid}
+.lv{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem .8rem;background:var(--surface)}
+.lv .lv{background:var(--surface2)}
+.lv .lv .lv{background:var(--surface)}
+.lv .lv .lv .lv{background:var(--surface2)}
+.lv>a,.lv>span{display:block;font:500 .78rem var(--f-mono);margin-bottom:.55rem;text-decoration:none;color:var(--fg)}
+.lv>a{color:var(--accent);font-weight:500}
+.lv>a:hover{text-decoration:underline}
+.lv>span{color:var(--muted)}
+@media (max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* sections */
+main{padding-bottom:4rem}
+.sec{padding-top:3.5rem}
+.sec-h{display:flex;align-items:baseline;gap:1rem;border-top:2px solid var(--fg);padding-top:1rem;margin-bottom:1.25rem}
+.num{font:500 clamp(2.4rem,7vw,3.6rem)/1 var(--f-mono);color:var(--accent)}
+.sec-h h2{font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.lede{font-size:1.1rem;color:var(--muted)}
+.q{margin-top:2.25rem}
+.q h3{font-size:1.25rem;margin-bottom:.75rem}
+.q h3::before{content:"?";font:500 .9rem var(--f-mono);display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin-right:.55rem;border:1px solid var(--accent);color:var(--accent);border-radius:50%;vertical-align:.12em}
+ul.pts{margin:0 0 1rem;padding-left:1.2rem;max-width:68ch}
+ul.pts li{margin-bottom:.35rem}
+.note{border-left:3px solid var(--accent);padding:.1rem 0 .1rem .9rem;color:var(--muted);max-width:68ch;margin-bottom:1rem}
+.note p{margin:0}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:1rem 0 1.25rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:.6rem .8rem;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font:500 .75rem var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface2);white-space:nowrap}
+td:first-child{font-weight:600}
+tr.on td{background:var(--surface2)}
+td code{white-space:nowrap}
+
+/* widgets */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1rem 0 1.5rem}
+.panel>h4{font:500 .75rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .75rem}
+.rl{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.rl span{font:500 .85rem var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:.2rem .5rem;background:var(--surface2)}
+.rl span.shr{border-color:var(--bad);color:var(--bad)}
+.form{font:500 clamp(1.15rem,4.5vw,1.7rem) var(--f-mono);overflow-x:auto;white-space:nowrap;padding:.6rem .8rem;background:var(--surface2);border-radius:8px;min-height:3rem;letter-spacing:.05em}
+.nt{color:var(--warm)}
+.hl{background:color-mix(in srgb,var(--accent) 28%,transparent);box-shadow:0 2px 0 var(--accent);border-radius:2px}
+.stat{margin:.75rem 0;font-size:.92rem;color:var(--muted);min-height:1.5rem}
+.stat.ok{color:var(--good)} .stat.bad{color:var(--bad)}
+.rules{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.btn,.rbtn{font:500 .9rem var(--f-mono);border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:.45rem .7rem;border-radius:7px;cursor:pointer}
+.btn:hover,.rbtn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.pri:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.rbtn small{color:var(--muted);margin-left:.4rem;font-size:.75rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.75rem}
+.bar label{font:500 .8rem var(--f-mono);color:var(--muted)}
+select,input[type=text]{font:500 .9rem var(--f-mono);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:.42rem .55rem;max-width:100%}
+input[type=range]{accent-color:var(--accent);max-width:100%}
+.hist{list-style:none;margin:1rem 0 0;padding:0;font:400 .88rem var(--f-mono);max-height:19rem;overflow:auto;border-top:1px solid var(--line)}
+.hist li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto 3.2rem;gap:.5rem;padding:.35rem 0;border-bottom:1px dashed var(--line);align-items:baseline}
+.hist .n{color:var(--muted)} .hist .r{color:var(--muted)} .hist .l{text-align:right;color:var(--muted)}
+.hist .l.dn{color:var(--bad);font-weight:500}
+.hist .s{overflow-wrap:anywhere}
+
+/* tape (Turing + LBA) */
+.tape{display:flex;gap:4px;justify-content:center;padding:.5rem 0 .25rem}
+.col{display:flex;flex-direction:column;align-items:center;width:2.4rem;flex:none}
+.col .st{height:1.5rem;font:500 .8rem var(--f-mono);color:var(--warm);white-space:nowrap}
+.cell{width:2.4rem;height:2.6rem;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);font:500 1.1rem var(--f-mono);border-radius:5px}
+.cell.mark{background:var(--surface2);color:var(--muted)}
+.col.hd .cell,.cell.head{border-color:var(--warm);box-shadow:0 0 0 2px var(--warm)}
+.col .ix{font:400 .68rem var(--f-mono);color:var(--muted);margin-top:.2rem}
+.strip{display:flex;gap:4px;flex-wrap:wrap;margin:1rem 0 .5rem}
+.chip{display:inline-block;font:500 .8rem var(--f-mono);padding:.2rem .6rem;border-radius:99px;border:1px solid var(--line);background:var(--surface2);color:var(--muted)}
+.chip[data-s="accept"]{background:var(--good);color:var(--accent-ink);border-color:var(--good)}
+.chip[data-s="reject"]{background:var(--bad);color:var(--accent-ink);border-color:var(--bad)}
+.chip[data-s="limit"]{background:var(--warm);color:var(--accent-ink);border-color:var(--warm)}
+.chip[data-s="run"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.meta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;font:400 .85rem var(--f-mono);color:var(--muted);margin:.5rem 0}
+.tt{max-height:15rem;overflow:auto}
+.tt table{font:400 .85rem var(--f-mono)}
+.tt td:first-child{font-weight:400}
+
+/* 3 kolom keputusan */
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1rem 0 1.5rem}
+.tri div{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.9rem}
+.tri h4{margin:0 0 .4rem;font:700 1rem var(--f-display)}
+.tri p{font-size:.9rem;margin:0 0 .5rem}
+.tri .ex{font:400 .8rem var(--f-mono);color:var(--muted)}
+@media (max-width:760px){.tri{grid-template-columns:minmax(0,1fr)}}
+
+/* growth */
+.gr{margin-bottom:.9rem}
+.gr .tp{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;font:400 .88rem var(--f-mono)}
+.gr .tp b{font-weight:500;min-width:5.5rem}
+.gr .tp .v{flex:1 1 9rem;min-width:0}
+.gr .tp .t{color:var(--muted)}
+.gr .tr{height:.55rem;background:var(--surface2);border-radius:99px;margin-top:.3rem;overflow:hidden}
+.gr .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.gr.bad .tr i{background:var(--warm)}
+
+/* subset sum */
+.nums{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0}
+.nb{font:500 1rem var(--f-mono);min-width:2.8rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--fg);cursor:pointer}
+.nb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* euler */
+.svgw{overflow-x:auto}
+.svgw svg{width:100%;min-width:520px;height:auto;display:block}
+.e-np{fill:var(--accent);fill-opacity:.13;stroke:var(--accent);stroke-width:2}
+.e-hard{fill:var(--warm);fill-opacity:.15;stroke:var(--warm);stroke-width:2}
+.e-p{fill:var(--good);fill-opacity:.22;stroke:var(--good);stroke-width:2}
+.e-eq{fill:none;stroke:var(--good);stroke-width:2;stroke-dasharray:6 5}
+.sv-t{fill:var(--fg);font:600 15px var(--f-body)}
+.sv-s{fill:var(--muted);font:400 12px var(--f-body)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:.75rem}
+.seg button{font:500 .85rem var(--f-mono);border:0;background:var(--surface);color:var(--fg);padding:.5rem .8rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+footer{border-top:1px solid var(--line);padding-block:1.5rem 3rem;color:var(--muted);font-size:.88rem}
+footer p{max-width:80ch;margin-bottom:.5rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">Peta Bahasa Formal</span>
+    <nav class="nav" aria-label="Bagian">
+      <a href="#csg">0 · CSG</a>
+      <a href="#unrestricted">1 · Unrestricted</a>
+      <a href="#turing">2 · Turing Machine</a>
+      <a href="#kompleksitas">3 · Kompleksitas</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Formal Language and Automata</div>
+      <h1>Dari grammar berkonteks sampai batas komputasi</h1>
+      <p>Empat topik, satu jalur: tiap kelas bahasa punya mesin pengenalnya sendiri, dan di ujung jalur ada pertanyaan seberapa mahal sebuah komputasi. Setiap bagian punya simulator yang bisa dicoba langsung.</p>
+    </div>
+    <div class="chom" aria-label="Hierarki Chomsky: Tipe 3 di dalam Tipe 2, di dalam Tipe 1, di dalam Tipe 0">
+      <div class="lv"><a href="#unrestricted">Tipe 0 · Unrestricted · RE · Turing Machine</a>
+        <div class="lv"><a href="#csg">Tipe 1 · Context Sensitive · LBA</a>
+          <div class="lv"><span>Tipe 2 · Context Free · PDA</span>
+            <div class="lv"><span>Tipe 3 · Regular · DFA / NFA</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<!-- ============ 0. CSG ============ -->
+<section id="csg" class="sec">
+  <header class="sec-h"><span class="num">0</span><h2>Context Sensitive Grammar</h2></header>
+  <p class="lede">Grammar yang boleh menulis ulang sebuah simbol hanya jika konteks di sekitarnya cocok, dengan satu syarat keras: string tidak pernah menyusut.</p>
+
+  <div class="q">
+    <h3>Apa itu Context Sensitive Grammar?</h3>
+    <p>Context Sensitive Grammar (CSG) adalah grammar <b>Tipe 1</b> dalam klasifikasi Chomsky. Seperti grammar lain, CSG ditulis sebagai <code>G = (V, Σ, P, S)</code>: himpunan non-terminal, himpunan terminal, aturan produksi, dan simbol awal. Bentuk aturannya:</p>
+    <p><code>α A β → α γ β</code>, dengan <code>A</code> sebuah non-terminal, <code>α</code> dan <code>β</code> string apa saja (boleh kosong), dan <code>γ</code> string yang tidak kosong.</p>
+    <p>Artinya <code>A</code> hanya boleh diganti dengan <code>γ</code> jika di kirinya ada <code>α</code> dan di kanannya ada <code>β</code>. Itulah "konteks"-nya. Bentuk yang setara dan lebih sering dipakai: setiap aturan <code>α → β</code> memenuhi <code>|α| ≤ |β|</code> (noncontracting). Satu pengecualian: <code>S → ε</code> diizinkan selama <code>S</code> tidak muncul di sisi kanan aturan mana pun. Bahasa yang dihasilkan CSG disebut Context Sensitive Language (CSL).</p>
+  </div>
+
+  <div class="q">
+    <h3>Apa bedanya dengan Regular Grammar dan Context Free Grammar?</h3>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Regular (Tipe 3)</th><th>Context Free (Tipe 2)</th><th>Context Sensitive (Tipe 1)</th></tr></thead>
+      <tbody>
+        <tr><td>Bentuk aturan</td><td><code>A → aB</code> atau <code>A → a</code></td><td><code>A → γ</code></td><td><code>α A β → α γ β</code></td></tr>
+        <tr><td>Sisi kiri</td><td>satu non-terminal</td><td>satu non-terminal</td><td>boleh beberapa simbol (non-terminal + konteks)</td></tr>
+        <tr><td>Konteks</td><td>tidak ada</td><td>tidak ada, <code>A</code> selalu boleh diganti</td><td>ada, penggantian bergantung pada tetangga</td></tr>
+        <tr><td>Contoh bahasa</td><td>a<sup>*</sup>b<sup>*</sup></td><td>a<sup>n</sup>b<sup>n</sup></td><td>a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></td></tr>
+        <tr><td>Mesin pengenal</td><td>DFA / NFA</td><td>Pushdown Automaton (PDA)</td><td>Linear Bounded Automaton (LBA)</td></tr>
+        <tr><td>Memori mesin</td><td>hanya state</td><td>satu stack</td><td>pita sepanjang input</td></tr>
+      </tbody>
+    </table></div>
+    <p>Kenapa a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> butuh CSG? Sebuah stack bisa mencocokkan jumlah a dengan b, tetapi isinya sudah habis ketika harus mencocokkan jumlah c. Secara formal, bahasa ini terbukti bukan context free lewat pumping lemma untuk CFL. Ketiga kelas saling bersarang: Regular ⊂ Context Free ⊂ Context Sensitive.</p>
+  </div>
+
+  <div class="q">
+    <h3>Bagaimana aturan produksi bekerja?</h3>
+    <p>Derivasi dimulai dari <code>S</code>. Di setiap langkah, cari bagian string (disebut <i>sentential form</i>) yang sama dengan sisi kiri sebuah aturan, lalu ganti dengan sisi kanannya. Derivasi selesai ketika semua simbol adalah terminal. Pada CSG sisi kanan tidak pernah lebih pendek dari sisi kiri, sehingga panjang string hanya naik atau tetap. Akibatnya, untuk string input sepanjang n kita cukup menelusuri sentential form yang panjangnya paling banyak n. Itu sebabnya keanggotaan string pada CSL selalu bisa diputuskan.</p>
+    <p>Grammar di bawah menghasilkan a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>. Dua aturan pertama membuat <code>n</code> kali <code>a</code> dan <code>n</code> pasang <code>BC</code>. <code>CB → BC</code> mengurutkan semua B ke kiri dan C ke kanan. Empat aturan terakhir mengubah B dan C menjadi terminal, dan di sinilah konteks bekerja: <code>B</code> hanya boleh jadi <code>b</code> bila di kirinya sudah ada <code>a</code> atau <code>b</code>, dan <code>C</code> hanya boleh jadi <code>c</code> bila di kirinya sudah ada <code>b</code> atau <code>c</code>.</p>
+
+    <div class="panel" id="w-csg">
+      <h4>Simulator derivasi · a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></h4>
+      <div class="rl"></div>
+      <div class="form" aria-live="polite"></div>
+      <div class="stat"></div>
+      <div class="rules" role="group" aria-label="Aturan yang bisa dipakai"></div>
+      <div class="bar">
+        <button class="btn" data-a="undo">Mundur</button>
+        <button class="btn" data-a="reset">Ulang dari S</button>
+        <label>Putar otomatis:</label><select class="n" aria-label="Nilai n"></select>
+        <button class="btn pri" data-a="auto">Jalankan</button>
+      </div>
+      <ol class="hist"></ol>
+    </div>
+    <p>Coba klik aturan secara manual dan arahkan kursor ke tombol aturan untuk melihat bagian string yang akan diganti. Kalau Anda memakai <code>S → aBC</code> terlalu cepat atau melewatkan <code>CB → BC</code>, derivasi bisa buntu. Itu normal: grammar bersifat nondeterministik.</p>
+  </div>
+
+  <div class="q">
+    <h3>Linear Bounded Automaton (LBA)</h3>
+    <p>LBA adalah mesin pengenal untuk CSL. Bentuknya Turing Machine nondeterministik yang <b>kepala pitanya tidak boleh keluar dari bagian pita yang berisi input</b>. Input diapit dua penanda ujung, <code>⊢</code> di kiri dan <code>⊣</code> di kanan, dan mesin tidak boleh menulis di luar keduanya. Memori yang dipakai karena itu sebanding (linear) dengan panjang input.</p>
+    <div class="strip" aria-label="Pita LBA untuk input aabbcc">
+      <span class="cell mark">⊢</span><span class="cell">a</span><span class="cell">a</span><span class="cell head">b</span><span class="cell">b</span><span class="cell">c</span><span class="cell">c</span><span class="cell mark">⊣</span>
+    </div>
+    <p class="note" style="margin-top:.5rem"><span>Kepala (kotak oranye) hanya bergerak di antara ⊢ dan ⊣.</span></p>
+    <ul class="pts">
+      <li><b>Kekuatan:</b> bahasa yang dikenali LBA nondeterministik tepat sama dengan CSL (Kuroda, 1964). Contoh: LBA mengenali a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> dengan menyapu pita berulang kali sambil menandai satu a, satu b, dan satu c per sapuan.</li>
+      <li><b>Beda dengan Turing Machine:</b> pita Turing Machine tak terbatas, pita LBA terbatas. Karena ruangnya terbatas, jumlah konfigurasi LBA juga terbatas, sehingga keanggotaan string selalu bisa diputuskan. Pada Turing Machine biasa, mesin bisa berjalan selamanya.</li>
+      <li><b>Fakta menarik:</b> CSL tertutup terhadap komplemen (Immerman dan Szelepcsényi, 1987). Apakah LBA deterministik sama kuatnya dengan yang nondeterministik adalah masalah terbuka sejak 1960-an.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 1. UNRESTRICTED ============ -->
+<section id="unrestricted" class="sec">
+  <header class="sec-h"><span class="num">1</span><h2>Unrestricted Grammar</h2></header>
+  <p class="lede">Grammar tanpa pagar: sisi kiri dan kanan aturan boleh berupa string apa saja, termasuk menghapus simbol.</p>
+
+  <div class="q">
+    <h3>Apa itu Unrestricted Grammar?</h3>
+    <p>Unrestricted grammar (disebut juga phrase-structure grammar) adalah grammar <b>Tipe 0</b>. Semua aturannya berbentuk <code>α → β</code>, dengan <code>α</code> string yang memuat minimal satu non-terminal dan <code>β</code> string apa saja, termasuk string kosong <code>ε</code>. Tidak ada syarat panjang dan tidak ada syarat konteks. Bahasa yang dihasilkan adalah kelas <b>recursively enumerable (RE)</b>, yaitu semua bahasa yang masih bisa dikenali secara algoritmik oleh Turing Machine.</p>
+  </div>
+
+  <div class="q">
+    <h3>Apa bedanya dengan tiga grammar lain (klasifikasi Chomsky)?</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Tipe</th><th>Grammar</th><th>Batasan aturan <code>α → β</code></th><th>Bahasa</th><th>Mesin pengenal</th><th>Keanggotaan string</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>Regular</td><td><code>A → aB</code> atau <code>A → a</code></td><td>Regular</td><td>DFA / NFA</td><td>decidable</td></tr>
+        <tr><td>2</td><td>Context Free</td><td>sisi kiri satu non-terminal</td><td>Context Free</td><td>PDA</td><td>decidable</td></tr>
+        <tr><td>1</td><td>Context Sensitive</td><td><code>|α| ≤ |β|</code></td><td>Context Sensitive</td><td>LBA</td><td>decidable</td></tr>
+        <tr class="on"><td>0</td><td>Unrestricted</td><td>tidak ada</td><td>Recursively Enumerable</td><td>Turing Machine</td><td>hanya semi-decidable</td></tr>
+      </tbody>
+    </table></div>
+    <p>Setiap tipe adalah himpunan bagian dari tipe di atasnya: Tipe 3 ⊂ Tipe 2 ⊂ Tipe 1 ⊂ Tipe 0. Semakin kecil nomornya, semakin sedikit batasan aturan, semakin banyak bahasa yang bisa dinyatakan, tetapi semakin sulit bahasa itu dianalisis. (Catatan teknis: aturan <code>A → ε</code> pada CFG membutuhkan penanganan khusus, tetapi dari sisi bahasa, setiap CFL tetap termasuk CSL.)</p>
+  </div>
+
+  <div class="q">
+    <h3>Bagaimana aturan produksinya bekerja?</h3>
+    <p>Mekanismenya sama dengan CSG: cari sisi kiri di dalam string, ganti dengan sisi kanan. Bedanya, aturan boleh <b>menyusutkan</b> string, misalnya <code>AE → ε</code>. Panjang string bisa naik dan turun sembarang kali, jadi kita tidak punya batas atas untuk menelusuri derivasi. Karena itu pertanyaan "apakah string w dihasilkan grammar ini?" tidak bisa dijawab oleh algoritma yang selalu berhenti.</p>
+    <p>Contoh di bawah menghasilkan a<sup>2<sup>k</sup></sup>, yaitu string yang panjangnya pangkat dua: aa, aaaa, aaaaaaaa, dan seterusnya. Bahasa ini bukan context free. Idenya: simbol <code>C</code> berjalan ke kanan dan menggandakan setiap <code>a</code> (<code>Ca → aaC</code>). Saat <code>C</code> sampai di <code>B</code>, grammar memilih berhenti (<code>CB → E</code>) atau mulai putaran penggandaan baru (<code>CB → DB</code>), lalu <code>D</code> berjalan kembali ke kiri sampai menempel pada <code>A</code> dan berubah jadi <code>C</code> lagi. Terakhir, <code>E</code> dan <code>A</code> dihapus.</p>
+
+    <div class="panel" id="w-t0">
+      <h4>Simulator derivasi · a<sup>2<sup>k</sup></sup></h4>
+      <div class="rl"></div>
+      <div class="form" aria-live="polite"></div>
+      <div class="stat"></div>
+      <div class="rules" role="group" aria-label="Aturan yang bisa dipakai"></div>
+      <div class="bar">
+        <button class="btn" data-a="undo">Mundur</button>
+        <button class="btn" data-a="reset">Ulang dari S</button>
+        <label>Putar otomatis:</label><select class="n" aria-label="Jumlah a"></select>
+        <button class="btn pri" data-a="auto">Jalankan</button>
+      </div>
+      <ol class="hist"></ol>
+    </div>
+    <p>Perhatikan kolom panjang di riwayat: tanda ↓ muncul ketika sebuah langkah memperpendek string. Hal itu tidak mungkin terjadi pada CSG.</p>
+  </div>
+
+  <div class="q">
+    <h3>Adakah mesin logis (automata) yang mengenali bahasa ini? Bagaimana cara kerjanya?</h3>
+    <p>Ada: <b>Turing Machine</b>. Bahasa Tipe 0 adalah tepat himpunan bahasa yang diterima oleh sebuah Turing Machine, dan sebaliknya, setiap Turing Machine bisa disimulasikan oleh sebuah unrestricted grammar. Cara sebuah Turing Machine nondeterministik mengenali string <code>w</code> dari grammar <code>G</code>:</p>
+    <ul class="pts">
+      <li>Simpan <code>w</code> di pita, lalu tulis sentential form <code>S</code> di bagian pita yang lain.</li>
+      <li>Berulang kali, pilih secara nondeterministik satu aturan <code>α → β</code> dan satu posisi tempat <code>α</code> muncul. Ganti <code>α</code> dengan <code>β</code>, dan geser isi pita jika panjangnya berubah.</li>
+      <li>Setiap kali, bandingkan sentential form dengan <code>w</code>. Jika sama, <b>terima</b>.</li>
+    </ul>
+    <p>Jika <code>w</code> memang bisa diturunkan, ada rangkaian pilihan yang berujung pada penerimaan. Jika tidak, mesin bisa berjalan selamanya tanpa pernah menolak. Mesin ini hanya <i>recognizer</i>, bukan <i>decider</i>. Pembahasan lanjutnya ada di bagian berikut.</p>
+  </div>
+</section>
+
+<!-- ============ 2. TURING ============ -->
+<section id="turing" class="sec">
+  <header class="sec-h"><span class="num">2</span><h2>Turing Machine</h2></header>
+  <p class="lede">Mesin paling sederhana yang masih sekuat komputer apa pun: sebuah pita, sebuah kepala, dan tabel aturan.</p>
+
+  <div class="q">
+    <h3>Apa itu Turing Machine dan mengapa penting di dunia IT?</h3>
+    <p>Turing Machine (TM) adalah model komputasi yang diusulkan Alan Turing pada 1936. Bayangkan pita tak terbatas yang terbagi menjadi sel-sel, sebuah kepala baca-tulis yang melihat satu sel pada satu waktu, dan sejumlah state yang tertera di tabel transisi. Tidak ada yang lebih dari itu, tetapi cukup untuk menyatakan setiap algoritma.</p>
+    <ul class="pts">
+      <li><b>Definisi "komputasi".</b> Tesis Church-Turing menyatakan bahwa apa pun yang bisa dihitung secara algoritmik bisa dihitung oleh TM. Ini tesis, bukan teorema, karena "algoritma" sendiri tidak punya definisi di luar model-model seperti ini.</li>
+      <li><b>Batas komputasi.</b> Dengan TM, Turing membuktikan bahwa ada masalah yang tidak bisa diselesaikan program mana pun. Yang paling terkenal adalah <i>halting problem</i>: tidak ada program yang bisa memeriksa untuk semua program dan input apakah program itu akan berhenti.</li>
+      <li><b>Cikal bakal komputer.</b> Universal Turing Machine, yaitu TM yang menerima deskripsi TM lain sebagai input, adalah ide program tersimpan yang dipakai semua komputer modern.</li>
+      <li><b>Dasar teori kompleksitas.</b> Kelas seperti P dan NP didefinisikan lewat jumlah langkah TM (lihat bagian 3).</li>
+    </ul>
+  </div>
+
+  <div class="q">
+    <h3>Bagaimana cara kerjanya?</h3>
+    <p>Secara formal TM adalah tuple <code>(Q, Σ, Γ, δ, q₀, q_accept, q_reject)</code>: himpunan state, alfabet input, alfabet pita (termasuk simbol kosong ⊔), fungsi transisi, state awal, state terima, dan state tolak. Satu langkah selalu sama:</p>
+    <ul class="pts">
+      <li>Baca simbol di bawah kepala.</li>
+      <li>Cari aturan <code>δ(state, simbol) = (simbol tulis, arah, state baru)</code>.</li>
+      <li>Tulis simbol itu, geser kepala ke kiri (L), kanan (R) atau diam (S), lalu pindah ke state baru.</li>
+      <li>Berhenti jika sampai di state terima atau tolak. Jika tidak ada aturan yang cocok, simulator ini menganggapnya sebagai tolak.</li>
+    </ul>
+
+    <div class="panel" id="w-tm">
+      <h4>Simulator Turing Machine</h4>
+      <div class="bar" style="margin-top:0">
+        <label for="tm-m">Mesin:</label>
+        <select id="tm-m"></select>
+        <label for="tm-in">Input:</label>
+        <input type="text" id="tm-in" size="14" autocomplete="off" spellcheck="false" aria-describedby="tm-desc">
+        <button class="btn" id="tm-load">Muat</button>
+      </div>
+      <p id="tm-desc" class="stat" style="max-width:none"></p>
+      <div class="tape" id="tm-tape" role="img" aria-label="Pita Turing Machine"></div>
+      <div class="meta"><span class="chip" id="tm-chip" data-s="ready">siap</span><span id="tm-steps">langkah 0</span><span id="tm-st"></span></div>
+      <div class="bar">
+        <button class="btn" id="tm-step">Satu langkah</button>
+        <button class="btn pri" id="tm-run">Jalankan</button>
+        <button class="btn" id="tm-reset">Ulang</button>
+        <label for="tm-sp">Kecepatan</label><input type="range" id="tm-sp" min="1" max="10" value="4">
+      </div>
+      <div class="tw tt" style="margin-bottom:0;margin-top:1rem"><table>
+        <thead><tr><th>State</th><th>Baca</th><th>Tulis</th><th>Gerak</th><th>State baru</th></tr></thead>
+        <tbody id="tm-tbl"></tbody>
+      </table></div>
+    </div>
+    <p>Keterangan simbol: ⊔ adalah sel kosong, X dan Y adalah penanda yang ditulis mesin, dan <code>qa</code> adalah state terima. Coba mesin ketiga dengan input yang tidak berisi b, lalu lihat apa yang terjadi di bagian berikut.</p>
+  </div>
+
+  <div class="q">
+    <h3>Apa beda hasil <i>decidable</i> dan <i>recognizable</i> (recursively enumerable)?</h3>
+    <p>Saat dijalankan pada sebuah input, TM punya <b>tiga</b> kemungkinan hasil: menerima, menolak, atau tidak pernah berhenti (loop). Dua istilah ini membedakan seberapa baik sebuah TM menangani ketiganya.</p>
+    <div class="tri">
+      <div>
+        <h4>Decidable</h4>
+        <p>Ada TM yang <b>selalu berhenti</b> pada setiap input: menerima jika string ada di bahasa, menolak jika tidak. Disebut juga <i>recursive</i>, dan TM-nya disebut <i>decider</i>.</p>
+        <p class="ex">contoh: a<sup>n</sup>b<sup>n</sup>, bilangan prima, semua CSL</p>
+      </div>
+      <div>
+        <h4>Recognizable (RE)</h4>
+        <p>Ada TM yang <b>menerima</b> semua string di bahasa. Untuk string di luar bahasa, TM boleh menolak atau berjalan selamanya. Kita tidak pernah tahu apakah mesin sedang lama berpikir atau sudah loop.</p>
+        <p class="ex">contoh: halting problem (A<sub>TM</sub>), bahasa Tipe 0</p>
+      </div>
+      <div>
+        <h4>Tidak recognizable</h4>
+        <p>Tidak ada TM apa pun yang bisa menerima semua string di bahasa itu.</p>
+        <p class="ex">contoh: komplemen halting problem, yaitu "program yang tidak pernah berhenti"</p>
+      </div>
+    </div>
+    <ul class="pts">
+      <li>Setiap bahasa decidable pasti recognizable, tetapi tidak sebaliknya.</li>
+      <li>Sebuah bahasa decidable jika dan hanya jika bahasa itu <b>dan</b> komplemennya sama-sama recognizable (teorema Post).</li>
+      <li>Mesin ketiga di simulator hanya sebuah recognizer: ia loop pada input tanpa b. Bahasanya sendiri ("mengandung b") sebenarnya decidable, karena mesin lain bisa menolak saat melihat sel kosong. Bahasa yang benar-benar tidak decidable adalah halting problem.</li>
+    </ul>
+  </div>
+
+  <div class="q">
+    <h3>Apa itu Turing Test?</h3>
+    <p>Turing Test tidak ada hubungannya dengan Turing Machine selain nama penciptanya. Alan Turing mengusulkannya dalam makalah "Computing Machinery and Intelligence" (1950) sebagai pengganti pertanyaan "Bisakah mesin berpikir?", yang menurutnya terlalu kabur. Ia menyebutnya <i>imitation game</i>.</p>
+    <ul class="pts">
+      <li>Seorang penanya berbicara lewat teks dengan dua pihak yang tidak terlihat: satu manusia dan satu mesin.</li>
+      <li>Penanya bebas bertanya apa saja, lalu menebak mana yang mesin.</li>
+      <li>Jika penanya tidak bisa membedakan secara konsisten, mesin dianggap lulus.</li>
+    </ul>
+    <p>Kritik yang paling sering dikutip adalah argumen Chinese Room dari John Searle (1980): sebuah sistem bisa berperilaku seolah paham bahasa hanya dengan memanipulasi simbol, tanpa benar-benar memahami. Tes ini mengukur perilaku, bukan kesadaran atau pemahaman.</p>
+  </div>
+</section>
+
+<!-- ============ 3. COMPLEXITY ============ -->
+<section id="kompleksitas" class="sec">
+  <header class="sec-h"><span class="num">3</span><h2>Computational Complexity</h2></header>
+  <p class="lede">Teori komputabilitas bertanya "apakah bisa dihitung". Teori kompleksitas bertanya "seberapa mahal".</p>
+
+  <div class="q">
+    <h3>Apa itu Computational Complexity?</h3>
+    <p>Computational complexity mempelajari sumber daya, terutama waktu dan memori, yang dibutuhkan algoritma untuk menyelesaikan suatu masalah, dan mengelompokkan masalah menurut tingkat kesulitannya. Pertanyaan intinya bukan "apakah ada algoritma", tetapi "seberapa cepat algoritma terbaik yang mungkin". Ada atau tidaknya algoritma adalah wilayah teori komputabilitas, yang sudah kita bahas di bagian 2.</p>
+  </div>
+
+  <div class="q">
+    <h3>Bagaimana cara mengukurnya?</h3>
+    <ul class="pts">
+      <li><b>Ukuran input n:</b> panjang string input (atau jumlah elemen, simpul, dan sebagainya).</li>
+      <li><b>Waktu T(n):</b> jumlah langkah TM pada <i>kasus terburuk</i> untuk input sepanjang n. Memakai langkah TM, bukan detik, membuat ukuran tidak bergantung pada perangkat keras.</li>
+      <li><b>Ruang S(n):</b> jumlah sel pita yang dipakai.</li>
+      <li><b>Notasi Big-O:</b> mencatat laju pertumbuhan dan membuang konstanta serta suku kecil. 3n² + 5n + 2 ditulis O(n²).</li>
+      <li><b>Kelas:</b> DTIME(f(n)) dan NTIME(f(n)) untuk waktu deterministik dan nondeterministik, DSPACE dan NSPACE untuk ruang.</li>
+    </ul>
+    <p>Geser nilai n di bawah untuk merasakan kenapa laju pertumbuhan jadi pembeda utama. Asumsi waktu: mesin yang mengerjakan 10<sup>9</sup> operasi per detik.</p>
+
+    <div class="panel" id="w-gr">
+      <h4>Pertumbuhan fungsi · skala batang logaritmik</h4>
+      <div class="bar" style="margin:0 0 1rem"><label for="gr-n">Ukuran input n =</label><input type="range" id="gr-n" min="1" max="60" value="20"><b id="gr-nv" style="font-family:var(--f-mono)">20</b></div>
+      <div id="gr-rows"></div>
+    </div>
+    <p>Pada n = 60, algoritma O(n²) selesai dalam hitungan mikrodetik, sedangkan O(2<sup>n</sup>) membutuhkan puluhan tahun. Memiliki komputer sepuluh kali lebih cepat hanya menambah sekitar 3 pada n yang bisa dipecahkan algoritma eksponensial.</p>
+  </div>
+
+  <div class="q">
+    <h3>Hubungannya dengan Formal Language and Automata</h3>
+    <p>Sebuah masalah keputusan ("apakah input ini memenuhi sifat tertentu?") bisa ditulis sebagai bahasa: himpunan semua input yang jawabannya "ya". Mesin pengenalnya adalah Turing Machine, dan kompleksitas mengukur seberapa banyak langkah atau pita yang dibutuhkan mesin itu. Hierarki Chomsky dan hierarki kompleksitas membahas hal yang sama dari dua sisi:</p>
+    <div class="tw"><table>
+      <thead><tr><th>Kelas bahasa</th><th>Mesin</th><th>Biaya memutuskan keanggotaan string</th></tr></thead>
+      <tbody>
+        <tr><td>Regular</td><td>DFA / NFA</td><td>waktu O(n), memori konstan (tepat kelas DSPACE(O(1)))</td></tr>
+        <tr><td>Context Free</td><td>PDA</td><td>waktu O(n³) dengan algoritma CYK, jadi semua CFL ada di P</td></tr>
+        <tr><td>Context Sensitive</td><td>LBA</td><td>ruang linear: tepat kelas NSPACE(n). Untuk grammar umum, masalah keanggotaannya PSPACE-complete</td></tr>
+        <tr><td>Recursively Enumerable</td><td>Turing Machine</td><td>tidak ada batas, dan secara umum tidak decidable</td></tr>
+      </tbody>
+    </table></div>
+    <p>Kompleksitas hanya berurusan dengan masalah yang decidable. Susunannya: P ⊆ NP ⊆ PSPACE ⊆ EXPTIME ⊆ decidable. Masalah seperti halting problem berada di luar semuanya.</p>
+  </div>
+
+  <div class="q">
+    <h3>Kelas masalah: P, NP, NP-Hard, NP-Complete</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Kelas</th><th>Arti</th><th>Contoh</th></tr></thead>
+      <tbody>
+        <tr><td>P</td><td>Bisa <b>diselesaikan</b> TM deterministik dalam waktu polinomial, O(n<sup>k</sup>) untuk suatu k.</td><td>pengurutan, jalur terpendek (Dijkstra), uji bilangan prima (AKS, 2002)</td></tr>
+        <tr><td>NP</td><td>Jawaban "ya" bisa <b>diverifikasi</b> dalam waktu polinomial jika diberi bukti (sertifikat). Setara: bisa diputuskan TM nondeterministik dalam waktu polinomial. P ⊆ NP.</td><td>SAT, Subset Sum, Hamiltonian Cycle, Clique, Vertex Cover</td></tr>
+        <tr><td>NP-Hard</td><td>Setidaknya sesulit semua masalah di NP: setiap masalah NP bisa <b>direduksi</b> ke dalamnya dalam waktu polinomial. Tidak harus berada di NP, bahkan boleh tidak decidable.</td><td>TSP versi optimasi (cari rute terpendek), halting problem</td></tr>
+        <tr><td>NP-Complete</td><td>Berada di NP <b>dan</b> NP-Hard. Masalah tersulit di dalam NP.</td><td>SAT (Cook-Levin, 1971), 3-SAT, Clique, Subset Sum, TSP versi keputusan</td></tr>
+      </tbody>
+    </table></div>
+    <p>Kalau satu saja masalah NP-Complete ternyata punya algoritma polinomial, semua masalah di NP ikut punya, sehingga P = NP. Apakah P = NP belum terjawab dan termasuk tujuh Millennium Prize Problems dari Clay Mathematics Institute. Mayoritas peneliti menduga P ≠ NP, tetapi belum ada yang membuktikannya.</p>
+
+    <div class="panel" id="w-pnp">
+      <h4>Peta kelas · pilih skenario</h4>
+      <div class="seg" role="group" aria-label="Skenario">
+        <button type="button" data-c="ne" aria-pressed="true">P ≠ NP</button>
+        <button type="button" data-c="eq" aria-pressed="false">P = NP</button>
+      </div>
+      <div class="svgw">
+      <svg viewBox="0 0 660 300" role="img" aria-label="Diagram Venn kelas P, NP, NP-Complete dan NP-Hard">
+        <g id="pnp-ne">
+          <ellipse class="e-np" cx="250" cy="150" rx="230" ry="120"/>
+          <ellipse class="e-hard" cx="470" cy="150" rx="165" ry="120"/>
+          <ellipse class="e-p" cx="125" cy="155" rx="85" ry="65"/>
+          <text class="sv-t" x="190" y="52" text-anchor="middle">NP</text>
+          <text class="sv-t" x="125" y="152" text-anchor="middle">P</text>
+          <text class="sv-s" x="125" y="172" text-anchor="middle">pengurutan, jalur terpendek</text>
+          <text class="sv-t" x="395" y="146" text-anchor="middle">NP-Complete</text>
+          <text class="sv-s" x="395" y="166" text-anchor="middle">SAT, Clique</text>
+          <text class="sv-t" x="565" y="146" text-anchor="middle">NP-Hard</text>
+          <text class="sv-s" x="565" y="166" text-anchor="middle">di luar NP:</text>
+          <text class="sv-s" x="565" y="182" text-anchor="middle">halting problem</text>
+        </g>
+        <g id="pnp-eq" hidden>
+          <ellipse class="e-np" cx="250" cy="150" rx="230" ry="120"/>
+          <ellipse class="e-hard" cx="470" cy="150" rx="165" ry="120"/>
+          <ellipse class="e-eq" cx="250" cy="150" rx="222" ry="112"/>
+          <text class="sv-t" x="165" y="146" text-anchor="middle">P = NP</text>
+          <text class="sv-s" x="165" y="166" text-anchor="middle">semua masalah NP</text>
+          <text class="sv-s" x="165" y="182" text-anchor="middle">punya algoritma polinomial</text>
+          <text class="sv-t" x="395" y="146" text-anchor="middle">NP-Complete</text>
+          <text class="sv-s" x="395" y="166" text-anchor="middle">ikut berada di P</text>
+          <text class="sv-t" x="565" y="146" text-anchor="middle">NP-Hard</text>
+          <text class="sv-s" x="565" y="166" text-anchor="middle">tetap di luar NP</text>
+        </g>
+      </svg>
+      </div>
+      <p id="pnp-cap" class="stat" style="max-width:none">Jika P ≠ NP: P dan NP-Complete tidak berpotongan. Masalah NP-Complete dipastikan tidak punya algoritma polinomial.</p>
+    </div>
+  </div>
+
+  <div class="q">
+    <h3>Mencari versus memverifikasi</h3>
+    <p>Intuisi NP paling mudah dilihat pada <b>Subset Sum</b> (NP-Complete): dari sekumpulan bilangan, adakah subset yang jumlahnya tepat sama dengan target? Memeriksa satu tebakan subset hanya butuh n penjumlahan. Mencari tebakan yang benar, dengan cara yang diketahui saat ini, berarti mencoba hingga 2<sup>n</sup> subset.</p>
+    <div class="panel" id="w-ss">
+      <h4>Subset Sum · brute force vs verifikasi</h4>
+      <div class="bar" style="margin-top:0">
+        <label for="ss-n">Jumlah bilangan n =</label><input type="range" id="ss-n" min="8" max="20" value="16"><b id="ss-nv" style="font-family:var(--f-mono)">16</b>
+        <button class="btn" id="ss-gen">Soal baru</button>
+      </div>
+      <div class="stat" id="ss-target" style="color:var(--fg)"></div>
+      <div class="nums" id="ss-nums" role="group" aria-label="Bilangan, klik untuk memilih"></div>
+      <div class="stat" id="ss-ver"></div>
+      <div class="bar">
+        <button class="btn pri" id="ss-bf">Cari dengan brute force</button>
+        <button class="btn" id="ss-clr">Kosongkan pilihan</button>
+      </div>
+      <div class="stat" id="ss-res"></div>
+    </div>
+    <p>Pilih bilangan secara manual: jumlah pilihan Anda tampil seketika, itulah verifikasi. Lalu tekan brute force dan lihat berapa subset yang harus diperiksa. Naikkan n satu angka, dan pekerjaan brute force kira-kira berlipat dua. Algoritma yang jauh lebih pintar untuk Subset Sum ada, tetapi tidak ada yang polinomial terhadap n untuk kasus umum, kecuali P = NP.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Rujukan umum:</b> Sipser, <i>Introduction to the Theory of Computation</i>; Hopcroft, Motwani dan Ullman, <i>Introduction to Automata Theory, Languages, and Computation</i>; Turing (1936) <i>On Computable Numbers</i>; Turing (1950) <i>Computing Machinery and Intelligence</i>.</p>
+    <p>Simulator derivasi dan Turing Machine di halaman ini berjalan sepenuhnya di browser.</p>
+  </div>
+</footer>
+
+<script>
+// ENGINE START
+const BL = '_';
+const GRAMMARS = {
+  csg: {
+    start: 'S', maxLen: 24,
+    rules: [
+      {l:'S', r:'aSBC'}, {l:'S', r:'aBC'}, {l:'CB', r:'BC'},
+      {l:'aB', r:'ab'}, {l:'bB', r:'bb'}, {l:'bC', r:'bc'}, {l:'cC', r:'cc'}
+    ],
+    pick(s, n) {
+      if (s.includes('S')) {
+        const na = (s.match(/a/g) || []).length;
+        return {ri: na < n - 1 ? 0 : 1, i: s.indexOf('S')};
+      }
+      for (const ri of [2, 3, 4, 5, 6]) {
+        const i = s.indexOf(this.rules[ri].l);
+        if (i >= 0) return {ri, i};
+      }
+      return null;
+    }
+  },
+  t0: {
+    start: 'S', maxLen: 30,
+    rules: [
+      {l:'S', r:'ACaB'}, {l:'Ca', r:'aaC'}, {l:'CB', r:'DB'}, {l:'CB', r:'E'},
+      {l:'aD', r:'Da'}, {l:'AD', r:'AC'}, {l:'aE', r:'Ea'}, {l:'AE', r:''}
+    ],
+    pick(s, k, ctx) {
+      if (s === 'S') return {ri: 0, i: 0};
+      for (const key of [1, 'CB', 4, 5, 6, 7]) {
+        if (key === 'CB') {
+          const i = s.indexOf('CB');
+          if (i >= 0) {
+            const more = ctx.rem > 0;
+            if (more) ctx.rem--;
+            return {ri: more ? 2 : 3, i};
+          }
+        } else {
+          const i = s.indexOf(this.rules[key].l);
+          if (i >= 0) return {ri: key, i};
+        }
+      }
+      return null;
+    }
+  }
+};
+function findMatches(s, rules) {
+  const out = [];
+  rules.forEach((r, ri) => {
+    let i = s.indexOf(r.l);
+    while (i !== -1) { out.push({ri, i}); i = s.indexOf(r.l, i + 1); }
+  });
+  return out;
+}
+function applyRule(s, rules, m) {
+  const r = rules[m.ri];
+  return s.slice(0, m.i) + r.r + s.slice(m.i + r.l.length);
+}
+function deriveAuto(g, param) {
+  const steps = [];
+  let s = g.start;
+  const ctx = {rem: param - 1};
+  for (let guard = 0; guard < 600; guard++) {
+    const m = g.pick(s, param, ctx);
+    if (!m) break;
+    s = applyRule(s, g.rules, m);
+    steps.push({s, ri: m.ri, i: m.i});
+  }
+  return steps;
+}
+const MACHINES = {
+  anbn: {
+    name: 'Pengenal aⁿbⁿ (decider)', alpha: 'ab', input: 'aabb', accept: 'qa', reject: 'qr', start: 'q0',
+    desc: 'Menandai satu a dengan X, mencari b pertama dan menandainya Y, lalu kembali. Diterima jika a dan b habis bersamaan. Mesin ini selalu berhenti, jadi ia decider.',
+    delta: [
+      ['q0','a','X','R','q1'], ['q0','Y','Y','R','q3'], ['q0',BL,BL,'S','qa'],
+      ['q1','a','a','R','q1'], ['q1','Y','Y','R','q1'], ['q1','b','Y','L','q2'],
+      ['q2','a','a','L','q2'], ['q2','Y','Y','L','q2'], ['q2','X','X','R','q0'],
+      ['q3','Y','Y','R','q3'], ['q3',BL,BL,'S','qa']
+    ]
+  },
+  inc: {
+    name: 'Penambah biner (+1)', alpha: '01', input: '1011', accept: 'qa', reject: 'qr', start: 'q0',
+    desc: 'TM juga bisa menghitung fungsi. Kepala berjalan ke ujung kanan bilangan biner, lalu menambah 1 dari belakang: angka 1 menjadi 0 dan terus membawa carry ke kiri, sampai bertemu 0 atau sel kosong.',
+    delta: [
+      ['q0','0','0','R','q0'], ['q0','1','1','R','q0'], ['q0',BL,BL,'L','q1'],
+      ['q1','1','0','L','q1'], ['q1','0','1','S','qa'], ['q1',BL,'1','S','qa']
+    ]
+  },
+  loop: {
+    name: 'Pengenal "mengandung b" (recognizer)', alpha: 'ab', input: 'aaa', accept: 'qa', reject: 'qr', start: 'q0',
+    desc: 'Berjalan ke kanan mencari b. Jika ketemu, terima. Jika tidak ada b, mesin terus melewati sel kosong tanpa pernah berhenti. Simulator berhenti paksa di 2000 langkah.',
+    delta: [
+      ['q0','a','a','R','q0'], ['q0','b','b','S','qa'], ['q0',BL,BL,'R','q0']
+    ]
+  }
+};
+const STEP_LIMIT = 2000;
+function tmInit(m, input) {
+  const tape = {};
+  [...input].forEach((c, i) => { tape[i] = c; });
+  return {tape, head: 0, state: m.start, steps: 0, status: 'ready', last: -1, done: false, reason: ''};
+}
+function tmStep(m, c) {
+  if (c.done) return c;
+  const sym = c.tape[c.head] ?? BL;
+  const idx = m.delta.findIndex(t => t[0] === c.state && t[1] === sym);
+  if (idx < 0) { c.done = true; c.status = 'reject'; c.reason = 'tidak ada transisi untuk (' + c.state + ', ' + (sym === BL ? '⊔' : sym) + ')'; return c; }
+  const [, , w, d, n] = m.delta[idx];
+  if (w === BL) delete c.tape[c.head]; else c.tape[c.head] = w;
+  c.head += d === 'R' ? 1 : d === 'L' ? -1 : 0;
+  c.state = n; c.steps++; c.last = idx; c.status = 'run';
+  if (n === m.accept) { c.done = true; c.status = 'accept'; }
+  else if (n === m.reject) { c.done = true; c.status = 'reject'; }
+  else if (c.steps >= STEP_LIMIT) { c.done = true; c.status = 'limit'; }
+  return c;
+}
+function tapeString(c) {
+  const ks = Object.keys(c.tape).map(Number);
+  if (!ks.length) return '';
+  let out = '';
+  for (let i = Math.min(...ks); i <= Math.max(...ks); i++) out += c.tape[i] ?? BL;
+  return out;
+}
+// ENGINE END
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- scrollspy ---------- */
+(function () {
+  const links = [...document.querySelectorAll('.nav a')];
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.removeAttribute('aria-current'));
+      const a = links.find(x => x.getAttribute('href') === '#' + e.target.id);
+      if (a) a.setAttribute('aria-current', 'true');
+    });
+  }, {rootMargin: '-25% 0px -65% 0px'});
+  document.querySelectorAll('.sec').forEach(s => io.observe(s));
+})();
+
+/* ---------- derivation widget ---------- */
+function fmtForm(s, hl) {
+  if (s === '') return '<span class="nt">ε</span>';
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = esc(s[i]);
+    const inHl = hl && i >= hl.i && i < hl.i + hl.len;
+    const html = /[A-Z]/.test(s[i]) ? '<span class="nt">' + c + '</span>' : c;
+    out += inHl ? '<span class="hl">' + html + '</span>' : html;
+  }
+  return out;
+}
+function initDeriv(root, key, opts) {
+  const g = GRAMMARS[key];
+  const $f = $('.form', root), $r = $('.rules', root), $h = $('.hist', root), $s = $('.stat', root), $n = $('.n', root);
+  const $u = $('[data-a="undo"]', root);
+  let hist = [{s: g.start}], token = 0;
+  $('.rl', root).innerHTML = g.rules.map((r, i) =>
+    '<span class="' + (r.r.length < r.l.length ? 'shr' : '') + '" title="' + (r.r.length < r.l.length ? 'aturan ini memperpendek string' : '') + '">' +
+    (i + 1) + '. ' + esc(r.l) + ' → ' + (r.r === '' ? 'ε' : esc(r.r)) + '</span>').join('');
+  $n.innerHTML = opts.options.map(o => '<option value="' + o.v + '">' + o.t + '</option>').join('');
+  $n.value = opts.def;
+
+  function render(hl) {
+    const cur = hist[hist.length - 1].s;
+    $f.innerHTML = fmtForm(cur, hl);
+    const all = findMatches(cur, g.rules);
+    const ms = all.filter(m => cur.length - g.rules[m.ri].l.length + g.rules[m.ri].r.length <= g.maxLen);
+    if (!hl) {
+      $r.innerHTML = ms.map(m => {
+        const r = g.rules[m.ri];
+        return '<button class="rbtn" data-ri="' + m.ri + '" data-i="' + m.i + '">' + esc(r.l) + ' → ' + (r.r === '' ? 'ε' : esc(r.r)) + '<small>pos ' + (m.i + 1) + '</small></button>';
+      }).join('');
+    }
+    const term = !/[A-Z]/.test(cur);
+    $s.className = 'stat';
+    if (term) {
+      $s.classList.add('ok');
+      $s.textContent = 'Selesai. "' + cur + '" hanya berisi terminal, panjang ' + cur.length + '.';
+    } else if (ms.length === 0) {
+      $s.classList.add('bad');
+      $s.textContent = all.length ? 'Buntu karena batas panjang demo (' + g.maxLen + '). Tekan Mundur.' : 'Buntu: tidak ada aturan yang cocok dan string masih berisi non-terminal. Tekan Mundur.';
+    } else {
+      $s.textContent = 'Pilih salah satu aturan di bawah. Panjang saat ini: ' + cur.length + '.';
+    }
+    $u.disabled = hist.length === 1;
+    $h.innerHTML = hist.map((h, k) => {
+      const prev = k ? hist[k - 1].s.length : h.s.length;
+      const dn = h.s.length < prev;
+      const r = h.ri == null ? 'mulai' : '(' + (h.ri + 1) + ') ' + esc(g.rules[h.ri].l) + '→' + (g.rules[h.ri].r === '' ? 'ε' : esc(g.rules[h.ri].r));
+      return '<li><span class="n">' + k + '</span><span class="s">⇒ ' + fmtForm(h.s) + '</span><span class="r">' + r + '</span><span class="l' + (dn ? ' dn' : '') + '">' + h.s.length + (dn ? ' ↓' : '') + '</span></li>';
+    }).join('');
+    $h.scrollTop = $h.scrollHeight;
+  }
+  $r.addEventListener('click', e => {
+    const b = e.target.closest('.rbtn'); if (!b) return;
+    token++;
+    const m = {ri: +b.dataset.ri, i: +b.dataset.i};
+    hist.push({s: applyRule(hist[hist.length - 1].s, g.rules, m), ri: m.ri, i: m.i});
+    render();
+  });
+  const hover = e => {
+    const b = e.target.closest('.rbtn'); if (!b) return;
+    render({i: +b.dataset.i, len: g.rules[+b.dataset.ri].l.length});
+  };
+  $r.addEventListener('mouseover', hover);
+  $r.addEventListener('focusin', hover);
+  const clear = () => render();
+  $r.addEventListener('mouseleave', clear);
+  $r.addEventListener('focusout', clear);
+  root.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const act = a.dataset.a;
+    if (act === 'undo') { token++; if (hist.length > 1) hist.pop(); render(); }
+    if (act === 'reset') { token++; hist = [{s: g.start}]; render(); }
+    if (act === 'auto') {
+      const my = ++token;
+      hist = [{s: g.start}]; render();
+      for (const st of deriveAuto(g, +$n.value)) {
+        await sleep(420);
+        if (my !== token) return;
+        hist.push(st); render();
+      }
+    }
+  });
+  render();
+}
+initDeriv($('#w-csg'), 'csg', {def: 2, options: [1, 2, 3, 4].map(n => ({v: n, t: 'n = ' + n + ' → ' + 'a'.repeat(n) + 'b'.repeat(n) + 'c'.repeat(n)}))});
+initDeriv($('#w-t0'), 't0', {def: 2, options: [1, 2, 3].map(k => ({v: k, t: 'k = ' + k + ' → ' + Math.pow(2, k) + ' buah a'}))});
+
+/* ---------- turing machine widget ---------- */
+(function () {
+  const $m = $('#tm-m'), $in = $('#tm-in'), $tape = $('#tm-tape'), $chip = $('#tm-chip'), $steps = $('#tm-steps'), $st = $('#tm-st');
+  const $tbl = $('#tm-tbl'), $run = $('#tm-run'), $desc = $('#tm-desc'), $sp = $('#tm-sp');
+  const SPEEDS = [800, 400, 200, 100, 50, 25, 10, 4, 1, 0];
+  const disp = c => c === BL ? '⊔' : c;
+  let m, cfg, running = false, timer = null;
+  $m.innerHTML = Object.keys(MACHINES).map(k => '<option value="' + k + '">' + MACHINES[k].name + '</option>').join('');
+
+  function renderTable() {
+    $tbl.innerHTML = m.delta.map((t, i) =>
+      '<tr data-i="' + i + '"><td>' + t[0] + '</td><td>' + disp(t[1]) + '</td><td>' + disp(t[2]) + '</td><td>' + t[3] + '</td><td>' + t[4] + '</td></tr>').join('');
+  }
+  function renderTape() {
+    const avail = $tape.parentElement.clientWidth - 8;
+    let n = Math.floor(avail / 42);
+    n = Math.max(7, Math.min(21, n % 2 ? n : n - 1));
+    const half = (n - 1) / 2;
+    let html = '';
+    for (let i = cfg.head - half; i <= cfg.head + half; i++) {
+      const isH = i === cfg.head;
+      const ch = cfg.tape[i] ?? BL;
+      html += '<div class="col' + (isH ? ' hd' : '') + '"><div class="st">' + (isH ? cfg.state + ' ▼' : '') + '</div><div class="cell">' + disp(ch) + '</div><div class="ix">' + i + '</div></div>';
+    }
+    $tape.innerHTML = html;
+    const label = {ready: 'siap', run: 'berjalan', accept: 'DITERIMA', reject: 'DITOLAK', limit: 'batas langkah'}[cfg.status];
+    $chip.textContent = label; $chip.dataset.s = cfg.status;
+    $steps.textContent = 'langkah ' + cfg.steps;
+    let extra = '';
+    if (cfg.status === 'reject' && cfg.reason) extra = cfg.reason;
+    if (cfg.status === 'limit') extra = STEP_LIMIT + ' langkah tercapai tanpa berhenti. Kemungkinan besar mesin loop selamanya.';
+    if (cfg.status === 'accept') extra = 'isi pita: ' + (tapeString(cfg).replace(/_/g, '⊔') || '(kosong)');
+    $st.textContent = extra;
+    [...$tbl.children].forEach(tr => tr.classList.toggle('on', +tr.dataset.i === cfg.last));
+    const on = $tbl.querySelector('tr.on');
+    if (on) { const box = $tbl.closest('.tt'); const top = on.offsetTop - box.clientHeight / 2; box.scrollTop = Math.max(0, top); }
+    $('#tm-step').disabled = cfg.done;
+    $run.disabled = cfg.done && !running;
+    $run.textContent = running ? 'Jeda' : 'Jalankan';
+  }
+  function stop() { running = false; clearTimeout(timer); }
+  function load() {
+    stop();
+    m = MACHINES[$m.value];
+    const raw = $in.value;
+    const clean = [...raw].filter(c => m.alpha.includes(c)).join('');
+    if (clean !== raw) $in.value = clean;
+    cfg = tmInit(m, clean);
+    $desc.textContent = m.desc + ' Alfabet input: ' + [...m.alpha].join(', ') + '.';
+    renderTable(); renderTape();
+  }
+  function tick() {
+    if (!running) return;
+    const d = SPEEDS[+$sp.value - 1];
+    const batch = d < 16 ? Math.ceil(16 / Math.max(d, 1)) : 1;
+    for (let i = 0; i < batch && !cfg.done; i++) tmStep(m, cfg);
+    renderTape();
+    if (cfg.done) { running = false; renderTape(); return; }
+    timer = setTimeout(tick, Math.max(d, 16));
+  }
+  $m.addEventListener('change', () => { $in.value = MACHINES[$m.value].input; load(); });
+  $('#tm-load').addEventListener('click', load);
+  $in.addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
+  $('#tm-reset').addEventListener('click', load);
+  $('#tm-step').addEventListener('click', () => { stop(); tmStep(m, cfg); renderTape(); });
+  $run.addEventListener('click', () => {
+    if (running) { stop(); renderTape(); return; }
+    if (cfg.done) return;
+    running = true; renderTape(); tick();
+  });
+  window.addEventListener('resize', () => { if (cfg) renderTape(); });
+  $in.value = MACHINES.anbn.input;
+  load();
+})();
+
+/* ---------- growth widget ---------- */
+(function () {
+  const FN = [
+    {k: 'log n', f: n => Math.log2(n)},
+    {k: 'n', f: n => n},
+    {k: 'n log n', f: n => n * Math.log2(n)},
+    {k: 'n²', f: n => n * n},
+    {k: 'n³', f: n => Math.pow(n, 3)},
+    {k: '2ⁿ', f: n => Math.pow(2, n), bad: true},
+    {k: 'n!', f: n => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }, bad: true}
+  ];
+  const sci = v => {
+    const [a, e] = v.toExponential(2).split('e');
+    return a.replace('.', ',') + ' × 10<sup>' + (+e) + '</sup>';
+  };
+  const fmtNum = v => {
+    if (v < 1000) return (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','));
+    if (v < 1e6) return Math.round(v).toLocaleString('id-ID');
+    return sci(v);
+  };
+  const fmtTime = ops => {
+    const s = Math.max(ops, 1) / 1e9;
+    if (s < 1e-6) return '< 1 µs';
+    if (s < 1e-3) return (s * 1e6).toFixed(1).replace('.', ',') + ' µs';
+    if (s < 1) return (s * 1e3).toFixed(1).replace('.', ',') + ' ms';
+    if (s < 60) return s.toFixed(1).replace('.', ',') + ' detik';
+    if (s < 3600) return (s / 60).toFixed(1).replace('.', ',') + ' menit';
+    if (s < 86400) return (s / 3600).toFixed(1).replace('.', ',') + ' jam';
+    const y = s / 31557600;
+    if (y < 1) return (s / 86400).toFixed(1).replace('.', ',') + ' hari';
+    if (y > 1.38e10) return 'jauh melebihi umur alam semesta (13,8 miliar tahun)';
+    if (y < 1000) return y.toFixed(1).replace('.', ',') + ' tahun';
+    return sci(y) + ' tahun';
+  };
+  const $n = $('#gr-n'), $v = $('#gr-nv'), $rows = $('#gr-rows');
+  function draw() {
+    const n = +$n.value; $v.textContent = n;
+    const vals = FN.map(o => o.f(n));
+    const mx = Math.max(...vals, 2);
+    $rows.innerHTML = FN.map((o, i) => {
+      const w = Math.max(2, Math.log10(Math.max(vals[i], 1)) / Math.log10(mx) * 100);
+      return '<div class="gr' + (o.bad ? ' bad' : '') + '"><div class="tp"><b>O(' + o.k + ')</b><span class="v">' + fmtNum(vals[i]) + ' operasi</span><span class="t">≈ ' + fmtTime(vals[i]) + '</span></div><div class="tr"><i style="width:' + w.toFixed(1) + '%"></i></div></div>';
+    }).join('');
+  }
+  $n.addEventListener('input', draw);
+  draw();
+})();
+
+/* ---------- P vs NP diagram ---------- */
+(function () {
+  const root = $('#w-pnp');
+  const cap = {
+    ne: 'Jika P ≠ NP: P dan NP-Complete tidak berpotongan. Masalah NP-Complete dipastikan tidak punya algoritma polinomial.',
+    eq: 'Jika P = NP: P dan NP menyatu. Masalah NP-Complete ikut punya algoritma polinomial. NP-Hard tetap meluas ke luar NP, misalnya halting problem.'
+  };
+  root.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    const c = b.dataset.c;
+    root.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#pnp-ne').hidden = c !== 'ne'; $('#pnp-eq').hidden = c !== 'eq';
+    $('#pnp-cap').textContent = cap[c];
+  }));
+})();
+
+/* ---------- subset sum ---------- */
+(function () {
+  const $n = $('#ss-n'), $nv = $('#ss-nv'), $nums = $('#ss-nums'), $t = $('#ss-target'), $ver = $('#ss-ver'), $res = $('#ss-res');
+  let nums = [], target = 0, sel = [];
+  function gen() {
+    const n = +$n.value; $nv.textContent = n;
+    nums = Array.from({length: n}, () => 1 + Math.floor(Math.random() * 99));
+    const plant = nums.map(() => Math.random() < 0.5);
+    if (!plant.some(Boolean)) plant[0] = true;
+    target = nums.reduce((a, x, i) => a + (plant[i] ? x : 0), 0);
+    sel = nums.map(() => false);
+    $res.className = 'stat'; $res.textContent = 'Kasus terburuk brute force: ' + (Math.pow(2, n) - 1).toLocaleString('id-ID') + ' subset.';
+    draw();
+  }
+  function draw() {
+    $t.innerHTML = 'Target: <b style="font-family:var(--f-mono)">' + target + '</b>';
+    $nums.innerHTML = nums.map((x, i) => '<button type="button" class="nb" data-i="' + i + '" aria-pressed="' + sel[i] + '">' + x + '</button>').join('');
+    const sum = nums.reduce((a, x, i) => a + (sel[i] ? x : 0), 0);
+    const cnt = sel.filter(Boolean).length;
+    $ver.className = 'stat' + (sum === target && cnt ? ' ok' : '');
+    $ver.textContent = 'Verifikasi: jumlah pilihan = ' + sum + ' dari target ' + target + (sum === target && cnt ? '. Sertifikat valid, dicek dengan ' + cnt + ' penjumlahan.' : '. Belum cocok.');
+  }
+  $nums.addEventListener('click', e => {
+    const b = e.target.closest('.nb'); if (!b) return;
+    sel[+b.dataset.i] = !sel[+b.dataset.i]; draw();
+  });
+  $('#ss-gen').addEventListener('click', gen);
+  $n.addEventListener('input', gen);
+  $('#ss-clr').addEventListener('click', () => { sel = nums.map(() => false); draw(); });
+  $('#ss-bf').addEventListener('click', () => {
+    const n = nums.length, t0 = performance.now();
+    let found = -1, checked = 0;
+    for (let mask = 1; mask < (1 << n); mask++) {
+      checked++;
+      let s = 0;
+      for (let b = 0; b < n; b++) if ((mask >> b) & 1) s += nums[b];
+      if (s === target) { found = mask; break; }
+    }
+    const ms = performance.now() - t0;
+    if (found >= 0) sel = nums.map((_, i) => !!((found >> i) & 1));
+    draw();
+    $res.className = 'stat ok';
+    $res.textContent = 'Brute force memeriksa ' + checked.toLocaleString('id-ID') + ' dari ' + (Math.pow(2, n) - 1).toLocaleString('id-ID') + ' subset (' + ms.toFixed(1).replace('.', ',') + ' ms di browser Anda), sedangkan verifikasi hanya butuh ' + n + ' penjumlahan.';
+  });
+  gen();
+})();
+</script>
+
+</body>
+</html>
